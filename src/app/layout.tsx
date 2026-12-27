@@ -10,19 +10,19 @@ const DEFAULT_DESCRIPTION = 'Spécialistes de la construction en bois sur mesure
 const baseMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'OliWood – Charpenterie & Construction Bois',
+    default: 'OliWood, charpenterie et construction bois dans le Jura',
     template: '%s | OliWood',
   },
   description: DEFAULT_DESCRIPTION,
   keywords: ['charpente', 'bois', 'terrasse', 'pergola', 'cabane', 'construction bois', 'artisan'],
   alternates: {
-    canonical: '/',
+    canonical: './',
   },
   openGraph: {
     type: 'website',
     locale: 'fr_FR',
     siteName: 'OliWood',
-    url: SITE_URL,
+    url: './',
   },
   robots: {
     index: true,

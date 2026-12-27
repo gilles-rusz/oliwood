@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import type { Devis } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { sendDevisEmail } from '@/lib/email'
 import { sendDevisPush } from '@/lib/push'
@@ -65,52 +66,62 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Vérification échouée. Réessayez.' }, { status: 403 })
   }
 
+  const demande = {
+    prenom:       data.prenom,
+    nom:          data.nom,
+    email:        data.email,
+    telephone:    data.telephone || null,
+    typeProjet:   data.typeProjet,
+    description:  data.description || null,
+    budget:       data.budget ?? null,
+    longueur:     data.longueur ?? null,
+    largeur:      data.largeur ?? null,
+    hauteur:      data.hauteur ?? null,
+    typeTerrain:  data.typeTerrain || null,
+    implantation: data.implantation ?? null,
+    plotsBeton:   data.plotsBeton ? data.plotsBeton === 'OUI' : null,
+    toiture:      data.toiture || null,
+    finitionBois: data.finitionBois || null,
+    adresse:      data.adresse || null,
+    ville:        data.ville || null,
+  }
+
   // ── Sauvegarde en base ───────────────────────────────────
+  let devis: Devis | null = null
   try {
-    const devis = await prisma.devis.create({
+    devis = await prisma.devis.create({
       data: {
-        prenom:      data.prenom,
-        nom:         data.nom,
-        email:       data.email,
-        telephone:   data.telephone || null,
-        typeProjet:  data.typeProjet,
-        description: data.description || null,
-        budget:      data.budget ?? null,
-        longueur:     data.longueur ?? null,
-        largeur:      data.largeur ?? null,
-        hauteur:      data.hauteur ?? null,
-        typeTerrain:  data.typeTerrain || null,
-        implantation: data.implantation ?? null,
-        plotsBeton:   data.plotsBeton ? data.plotsBeton === 'OUI' : null,
-        toiture:      data.toiture || null,
-        finitionBois: data.finitionBois || null,
-        adresse:     data.adresse || null,
-        ville:       data.ville || null,
-        ipAddress:   ip,
-        userAgent:   req.headers.get('user-agent') ?? null,
-        honeypot:    data.website || null,
+        ...demande,
+        ipAddress: ip,
+        userAgent: req.headers.get('user-agent') ?? null,
+        honeypot:  data.website || null,
       },
     })
+  } catch (e) {
+    console.error('[Contact API] Demande non enregistrée en base:', e)
+  }
 
-    // ── Email de notification ────────────────────────────────
-    // La demande est déjà enregistrée : un SMTP absent ou en panne
-    // ne doit pas faire échouer le formulaire côté visiteur.
-    try {
-      await sendDevisEmail(devis)
-    } catch (e) {
-      console.error('[Contact API] Email non envoyé:', e)
+  // ── Email de notification ────────────────────────────────
+  // La demande est reçue dès que la base ou l'email a fonctionné :
+  // le visiteur ne voit une erreur que si les deux échouent.
+  try {
+    await sendDevisEmail(devis ?? demande)
+  } catch (e) {
+    console.error('[Contact API] Email non envoyé:', e)
+    if (!devis) {
+      return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })
     }
+  }
 
-    // ── Notification push (admin installé sur téléphone) ─────
+  // ── Notification push (admin installé sur téléphone) ─────
+  // Les abonnements sont en base : inutile d'essayer si elle est injoignable.
+  if (devis) {
     try {
       await sendDevisPush(devis)
     } catch (e) {
       console.error('[Contact API] Notification push non envoyée:', e)
     }
-
-    return NextResponse.json({ ok: true })
-  } catch (e) {
-    console.error('[Contact API] Error:', e)
-    return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })
   }
+
+  return NextResponse.json({ ok: true })
 }

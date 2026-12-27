@@ -21,7 +21,18 @@ function row(label: string, value: string) {
             <td style="padding:6px 0;">${value}</td></tr>`
 }
 
-function dimensions(devis: Devis) {
+export type DevisEmail = Pick<
+  Devis,
+  | 'prenom' | 'nom' | 'email' | 'telephone' | 'adresse' | 'ville'
+  | 'typeProjet' | 'description' | 'budget'
+  | 'longueur' | 'largeur' | 'hauteur'
+  | 'typeTerrain' | 'implantation' | 'plotsBeton' | 'toiture' | 'finitionBois'
+> & {
+  /** Absent quand la demande n'a pas pu être enregistrée en base. */
+  id?: string
+}
+
+function dimensions(devis: DevisEmail) {
   const parts = [
     devis.longueur ? `L ${devis.longueur} m` : null,
     devis.largeur ? `l ${devis.largeur} m` : null,
@@ -30,7 +41,7 @@ function dimensions(devis: Devis) {
   return parts.length ? parts.join(' × ') : null
 }
 
-export async function sendDevisEmail(devis: Devis) {
+export async function sendDevisEmail(devis: DevisEmail) {
   const dims = dimensions(devis)
 
   const html = `
@@ -38,6 +49,9 @@ export async function sendDevisEmail(devis: Devis) {
       <h2 style="color: #c8823c; border-bottom: 1px solid #eee; padding-bottom: 12px;">
         Nouvelle demande de devis OliWood
       </h2>
+      ${devis.id ? '' : `<p style="background:#fff4e5; padding:12px; border-left:3px solid #d9480f;">
+        <strong>Gardez cet e-mail :</strong> la base de données était injoignable, cette demande n'apparaîtra pas dans l'admin.
+      </p>`}
       <table style="width:100%; border-collapse: collapse;">
         <tr><td style="padding:6px 0; color:#666; width:140px;">Prénom / Nom</td>
             <td style="padding:6px 0;"><strong>${devis.prenom} ${devis.nom}</strong></td></tr>
@@ -63,8 +77,7 @@ export async function sendDevisEmail(devis: Devis) {
             </p></td></tr>` : ''}
       </table>
       <p style="color:#999; font-size:12px; margin-top:24px; border-top:1px solid #eee; padding-top:12px;">
-        Envoyé le ${new Date().toLocaleDateString('fr-FR', { dateStyle: 'full', timeStyle: 'short' })}
-        — ID: ${devis.id}
+        Envoyé le ${new Date().toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Europe/Paris' })}${devis.id ? `, ID : ${devis.id}` : ''}
       </p>
     </div>
   `

@@ -129,6 +129,9 @@ signée et la connexion échoue en production. La session reste valide 30 jours.
 3. Ajouter toutes les variables d'env dans Vercel Dashboard
 4. Deploy → c'est en ligne
 
+`vercel.json` programme un appel quotidien à `/api/admin/status`, qui interroge la base :
+un projet Supabase gratuit se met en pause après 7 jours sans activité.
+
 ---
 
 ## 📸 Stockage des photos

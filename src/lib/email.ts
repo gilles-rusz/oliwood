@@ -16,6 +16,14 @@ const IMPLANTATION_LABELS: Record<string, string> = {
   AUTOPORTE: 'Autoporté',
 }
 
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
 function row(label: string, value: string) {
   return `<tr><td style="padding:6px 0; color:#666;">${label}</td>
             <td style="padding:6px 0;">${value}</td></tr>`
@@ -41,7 +49,11 @@ function dimensions(devis: DevisEmail) {
   return parts.length ? parts.join(' × ') : null
 }
 
-export async function sendDevisEmail(devis: DevisEmail) {
+export async function sendDevisEmail(demande: DevisEmail) {
+  // Les champs viennent d'un formulaire public : ils sont échappés avant d'entrer dans le HTML.
+  const devis = Object.fromEntries(
+    Object.entries(demande).map(([key, value]) => [key, typeof value === 'string' ? escapeHtml(value) : value]),
+  ) as DevisEmail
   const dims = dimensions(devis)
 
   const html = `
@@ -85,8 +97,8 @@ export async function sendDevisEmail(devis: DevisEmail) {
   await transporter.sendMail({
     from:    process.env.EMAIL_FROM,
     to:      process.env.EMAIL_TO,
-    subject: `[OliWood] Nouveau devis — ${devis.prenom} ${devis.nom} (${devis.typeProjet})`,
+    subject: `[OliWood] Nouveau devis — ${demande.prenom} ${demande.nom} (${demande.typeProjet})`,
     html,
-    replyTo: devis.email,
+    replyTo: demande.email,
   })
 }

@@ -7,7 +7,7 @@ export interface Prestation {
   metaDescription: string
   intro: string
   points: { titre: string; texte: string }[]
-  /** Photos livrées avec le site, affichées si la galerie est vide ou injoignable. */
+  /** Photos livrées avec le site, affichées si la base est injoignable. */
   photos: { src: string; alt: string }[]
 }
 

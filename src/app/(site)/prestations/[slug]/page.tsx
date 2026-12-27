@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getContactInfos } from '@/lib/contact'
 import { PRESTATIONS } from '@/lib/prestations'
-import { getRealisations } from '@/lib/realisations'
+import { findRealisations } from '@/lib/realisations'
 
 interface PageProps {
   params: { slug: string }
@@ -27,12 +27,13 @@ export default async function PrestationPage({ params }: PageProps) {
   if (!prestation) notFound()
 
   const [realisations, { telephone }] = await Promise.all([
-    getRealisations({ category: prestation.category, published: true, limit: 6 }),
+    findRealisations({ category: prestation.category, published: true, limit: 6 }).catch(() => null),
     getContactInfos(),
   ])
-  const photos = realisations.length > 0
+  const photos = realisations
     ? realisations.map(r => ({ src: r.thumbUrl || r.imageUrl, alt: r.title }))
     : prestation.photos
+  const galerieHref = realisations?.length ? `/realisations?categorie=${prestation.category}` : null
 
   return (
     <div style={{ minHeight: '100vh', paddingTop: '120px', paddingBottom: '80px' }}>
@@ -59,19 +60,24 @@ export default async function PrestationPage({ params }: PageProps) {
           </a>
         </div>
 
-        <div className="featured-grid" style={{ marginBottom: '48px' }}>
-          {photos.map(({ src, alt }) => (
-            <Link key={src} href={`/realisations?categorie=${prestation.category}`} className="card-photo">
-              <Image
-                src={src}
-                alt={alt}
-                fill
-                sizes="(max-width: 640px) 100vw, 33vw"
-                style={{ objectFit: 'cover' }}
-              />
-            </Link>
-          ))}
-        </div>
+        {photos.length > 0 && (
+          <div className="featured-grid" style={{ marginBottom: '48px' }}>
+            {photos.map(({ src, alt }) => {
+              const image = (
+                <Image
+                  src={src}
+                  alt={alt}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 33vw"
+                  style={{ objectFit: 'cover' }}
+                />
+              )
+              return galerieHref
+                ? <Link key={src} href={galerieHref} className="card-photo">{image}</Link>
+                : <div key={src} className="card-photo">{image}</div>
+            })}
+          </div>
+        )}
 
         <div className="paper-card" style={{
           fontFamily: "'Khand', sans-serif", fontSize: '19px', lineHeight: 1.6, color: '#53341a',
@@ -93,11 +99,13 @@ export default async function PrestationPage({ params }: PageProps) {
           </div>
         </div>
 
-        <div style={{ textAlign: 'center', marginTop: '40px' }}>
-          <Link href={`/realisations?categorie=${prestation.category}`} className="btn-primary-ow">
-            Voir toutes les photos
-          </Link>
-        </div>
+        {galerieHref && (
+          <div style={{ textAlign: 'center', marginTop: '40px' }}>
+            <Link href={galerieHref} className="btn-primary-ow">
+              Voir toutes les photos
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   )

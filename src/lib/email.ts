@@ -5,6 +5,9 @@ const transporter = nodemailer.createTransport({
   host:   process.env.SMTP_HOST,
   port:   Number(process.env.SMTP_PORT ?? 587),
   secure: false,
+  connectionTimeout: 8_000,
+  greetingTimeout:   8_000,
+  socketTimeout:     10_000,
   auth: {
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
@@ -62,7 +65,7 @@ export async function sendDevisEmail(demande: DevisEmail) {
         Nouvelle demande de devis OliWood
       </h2>
       ${devis.id ? '' : `<p style="background:#fff4e5; padding:12px; border-left:3px solid #d9480f;">
-        <strong>Gardez cet e-mail :</strong> la base de données était injoignable, cette demande n'apparaîtra pas dans l'admin.
+        <strong>Gardez cet e-mail :</strong> la base de données ne répondait pas, cette demande n'apparaîtra sans doute pas dans l'admin.
       </p>`}
       <table style="width:100%; border-collapse: collapse;">
         <tr><td style="padding:6px 0; color:#666; width:140px;">Prénom / Nom</td>

@@ -7,6 +7,18 @@ import { sendDevisPush } from '@/lib/push'
 import { verifyRecaptcha } from '@/lib/recaptcha'
 import { rateLimit } from '@/lib/rateLimit'
 
+export const maxDuration = 60
+
+const DB_TIMEOUT_MS = 8_000
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`Délai de ${ms} ms dépassé`)), ms)
+  })
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
+}
+
 const schema = z.object({
   // Honeypot
   website: z.string().max(0),
@@ -89,14 +101,14 @@ export async function POST(req: NextRequest) {
   // ── Sauvegarde en base ───────────────────────────────────
   let devis: Devis | null = null
   try {
-    devis = await prisma.devis.create({
+    devis = await withTimeout(prisma.devis.create({
       data: {
         ...demande,
         ipAddress: ip,
         userAgent: req.headers.get('user-agent') ?? null,
         honeypot:  data.website || null,
       },
-    })
+    }), DB_TIMEOUT_MS)
   } catch (e) {
     console.error('[Contact API] Demande non enregistrée en base:', e)
   }

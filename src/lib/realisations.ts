@@ -8,19 +8,23 @@ interface GetRealisationsOptions {
   limit?: number
 }
 
-export async function getRealisations(opts: GetRealisationsOptions = {}) {
+export async function findRealisations(opts: GetRealisationsOptions = {}) {
   const { category, featured, published, limit } = opts
 
+  return prisma.realisation.findMany({
+    where: {
+      ...(category && { category: category as Category }),
+      ...(featured !== undefined && { featured }),
+      ...(published !== undefined && { published }),
+    },
+    orderBy: [{ featured: 'desc' }, { order: 'asc' }, { createdAt: 'desc' }],
+    take: limit,
+  })
+}
+
+export async function getRealisations(opts: GetRealisationsOptions = {}) {
   try {
-    return await prisma.realisation.findMany({
-      where: {
-        ...(category && { category: category as Category }),
-        ...(featured !== undefined && { featured }),
-        ...(published !== undefined && { published }),
-      },
-      orderBy: [{ featured: 'desc' }, { order: 'asc' }, { createdAt: 'desc' }],
-      take: limit,
-    })
+    return await findRealisations(opts)
   } catch {
     return []
   }

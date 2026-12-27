@@ -4,17 +4,17 @@ const SERVICES = [
   {
     title: 'Carport & Abris',
     desc: 'Structures autoportées ou adossées pour protéger véhicules, matériel ou bois de chauffage, adaptées à votre terrain.',
-    href: '/realisations?categorie=CARPORT',
+    href: '/prestations/carport',
   },
   {
     title: 'Terrasse',
     desc: 'Ajout de mètres carrés en bois massif, composite ou exotique à votre espace de vie. De plain-pied ou surélevée avec garde-corps, en fonction de votre projet.',
-    href: '/realisations?categorie=TERRASSE',
+    href: '/prestations/terrasse',
   },
   {
     title: 'Pergola',
     desc: 'Structure permettant d\'abriter votre terrasse, cuisine d\'été ou salon de jardin, avec tout type de couverture selon vos envies. Terrassement possible sur demande.',
-    href: '/realisations?categorie=PERGOLA',
+    href: '/prestations/pergola',
   },
 ]
 
@@ -49,7 +49,7 @@ export function ServicesSection() {
             <Link key={title} href={href} className="service-card" style={{ textDecoration: 'none' }}>
               <h3>{title}</h3>
               <p>{desc}</p>
-              <span className="service-card-link">Voir les réalisations →</span>
+              <span className="service-card-link">En savoir plus →</span>
             </Link>
           ))}
         </div>

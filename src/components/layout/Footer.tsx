@@ -56,13 +56,13 @@ export async function Footer() {
             </h4>
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {[
-                { label: 'Carport',  categorie: 'CARPORT' },
-                { label: 'Pergola',  categorie: 'PERGOLA' },
-                { label: 'Terrasse', categorie: 'TERRASSE' },
-              ].map(({ label, categorie }) => (
-                <li key={categorie}>
+                { label: 'Carport',  href: '/prestations/carport' },
+                { label: 'Pergola',  href: '/prestations/pergola' },
+                { label: 'Terrasse', href: '/prestations/terrasse' },
+              ].map(({ label, href }) => (
+                <li key={href}>
                   <Link
-                    href={`/realisations?categorie=${categorie}`}
+                    href={href}
                     style={{ fontFamily: "'Khand', sans-serif", fontWeight: 300, fontSize: '16px', color: 'var(--gris-clair)', textDecoration: 'none', transition: 'color .2s' }}
                     className="hover:text-yellow-300"
                   >

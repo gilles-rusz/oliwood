@@ -56,7 +56,7 @@ export async function PATCH(
 
   revalidatePath('/')
   revalidatePath('/realisations')
-  revalidatePath('/prestations/[slug]', 'page')
+  revalidatePath('/(site)/prestations/[slug]', 'page')
 
   return NextResponse.json({ realisation })
 }
@@ -74,7 +74,7 @@ export async function DELETE(
 
   revalidatePath('/')
   revalidatePath('/realisations')
-  revalidatePath('/prestations/[slug]', 'page')
+  revalidatePath('/(site)/prestations/[slug]', 'page')
 
   return NextResponse.json({ ok: true })
 }

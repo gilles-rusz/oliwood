@@ -2,8 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Khand:wght@400;500;600;700&family=Oleo+Script:wght@400;700&family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600&display=swap');
-
 :root {
   --brun:         #6b2902;
   --brun-fonce:   #4a1c01;

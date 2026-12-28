@@ -45,7 +45,7 @@ export function HeroSection({ noel = false, title, subtitle }: HeroSectionProps)
       {/* ── Logo Oli'Wood : tombe du haut et se pose à droite du texte ── */}
       <div className="hero-logo" aria-hidden>
         <div className="hero-logo-roll">
-          <LogoImage width={260} height={260} alt="" style={{ width: '100%', height: 'auto', display: 'block' }} />
+          <LogoImage width={380} height={380} alt="" style={{ width: '100%', height: 'auto', display: 'block' }} />
         </div>
       </div>
 
@@ -120,10 +120,10 @@ export function HeroSection({ noel = false, title, subtitle }: HeroSectionProps)
       <style jsx>{`
         .hero-logo {
           position: absolute;
-          top: 52vh;
-          left: 80%;
+          top: 46vh;
+          left: 78%;
           z-index: 12;
-          width: clamp(120px, 18vw, 250px);
+          width: clamp(220px, 23vw, 360px);
           transform: translateX(-50%);
           filter: drop-shadow(0 12px 26px rgba(0, 0, 0, .5));
           animation: logoBounce 1.7s cubic-bezier(.4, 0, .6, 1) .2s both;
@@ -172,9 +172,17 @@ export function HeroSection({ noel = false, title, subtitle }: HeroSectionProps)
           78%                 { transform: rotate(6deg) scale(1.05); }
           85%                 { transform: rotate(-3deg) scale(1.03); }
         }
-        /* Sur mobile, le logo se pose plus bas pour laisser respirer le texte. */
+        /* Sur mobile, le logo se pose en bas à droite, sous les boutons. */
         @media (max-width: 767px) {
-          .hero-logo { top: 62vh; left: 74%; }
+          .hero-logo {
+            top: auto;
+            bottom: clamp(18px, 3.5vh, 36px);
+            left: 78%;
+            width: 120px;
+          }
+          .hero-content-wrap {
+            padding-bottom: 110px !important;
+          }
         }
         @media (prefers-reduced-motion: reduce) {
           .hero-logo, .hero-logo-roll, .hero-jura { animation: none; }

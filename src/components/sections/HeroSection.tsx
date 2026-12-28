@@ -219,14 +219,16 @@ export function HeroSection({ noel = false, title, subtitle }: HeroSectionProps)
             width: 115px;
           }
           .hero-content-wrap {
+            padding-top: 84px !important;
             padding-bottom: 72px !important;
           }
-          .hero-eyebrow,
-          .hero-title {
-            padding-right: 88px;
-          }
           .hero-eyebrow {
+            padding-right: 88px;
             letter-spacing: .2em !important;
+          }
+          .hero-title {
+            font-size: clamp(30px, 8.5vw, 44px) !important;
+            padding-right: clamp(0px, calc(100vw - 300px), 88px);
           }
         }
         .hero-word {

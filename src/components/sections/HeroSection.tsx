@@ -161,6 +161,7 @@ export function HeroSection({ noel = false, title, subtitle }: HeroSectionProps)
           top: 46vh;
           left: 78%;
           z-index: 12;
+          pointer-events: none;
           width: clamp(220px, 23vw, 360px);
           transform: translateX(-50%);
           filter: drop-shadow(0 12px 26px rgba(0, 0, 0, .5));

@@ -10,6 +10,15 @@ const MADE_IN_JURA_URL = 'https://www.madeinjura.pro/entreprises/oliwood/'
 const DEFAULT_TITLE    = 'Le bois, travaillé à votre image.'
 const DEFAULT_SUBTITLE = 'Installé à Moirans-en-Montagne, dans le Jura, je conçois et fabrique vos structures bois sur mesure, du devis à la pose.'
 
+function splitTitleWords(text: string) {
+  let offset = 0
+  return text.split(' ').map(word => {
+    const chars = Array.from(word).map((char, i) => ({ char, index: offset + i }))
+    offset += chars.length + 1
+    return { word, chars }
+  })
+}
+
 interface HeroSectionProps {
   noel?: boolean
   title?: string | null
@@ -18,6 +27,8 @@ interface HeroSectionProps {
 
 export function HeroSection({ noel = false, title, subtitle }: HeroSectionProps) {
   const contentRef = useRef<HTMLDivElement>(null)
+  const displayTitle = title || DEFAULT_TITLE
+  const titleWords = splitTitleWords(displayTitle)
 
   useEffect(() => {
     const t = setTimeout(() => contentRef.current?.classList.add('hero-ready'), 120)
@@ -89,14 +100,33 @@ export function HeroSection({ noel = false, title, subtitle }: HeroSectionProps)
           Artisan menuisier · Structures bois
         </span>
 
-        <h1 style={{
-          fontFamily: "'Oleo Script', cursive",
-          fontSize: 'clamp(38px, 6vw, 68px)',
-          color: 'var(--creme)',
-          lineHeight: 1.1,
-          marginBottom: '20px',
-        }}>
-          {title || DEFAULT_TITLE}
+        <h1
+          aria-label={displayTitle}
+          style={{
+            fontFamily: "'Oleo Script', cursive",
+            fontSize: 'clamp(38px, 6vw, 68px)',
+            color: 'var(--creme)',
+            lineHeight: 1.1,
+            marginBottom: '20px',
+            perspective: '700px',
+          }}
+        >
+          {titleWords.map(({ chars }, wordIdx) => (
+            <span key={wordIdx} aria-hidden="true">
+              <span className="hero-word">
+                {chars.map(({ char, index }) => (
+                  <span
+                    key={index}
+                    className="hero-char"
+                    style={{ animationDelay: `${0.15 + index * 0.032}s` }}
+                  >
+                    {char}
+                  </span>
+                ))}
+              </span>
+              {wordIdx < titleWords.length - 1 ? ' ' : ''}
+            </span>
+          ))}
         </h1>
 
         <p style={{
@@ -184,8 +214,24 @@ export function HeroSection({ noel = false, title, subtitle }: HeroSectionProps)
             padding-bottom: 110px !important;
           }
         }
+        .hero-word {
+          display: inline-block;
+          white-space: nowrap;
+        }
+        .hero-char {
+          display: inline-block;
+          transform-origin: 50% 60%;
+          opacity: 0;
+          animation: charFlipIn .55s cubic-bezier(.22, 1, .36, 1) forwards;
+        }
+        @keyframes charFlipIn {
+          0%   { opacity: 0; transform: rotateY(-95deg) rotateX(18deg) translateY(12px); }
+          65%  { opacity: 1; transform: rotateY(12deg) rotateX(-4deg) translateY(-2px); }
+          100% { opacity: 1; transform: rotateY(0deg) rotateX(0deg) translateY(0); }
+        }
         @media (prefers-reduced-motion: reduce) {
-          .hero-logo, .hero-logo-roll, .hero-jura { animation: none; }
+          .hero-logo, .hero-logo-roll, .hero-jura, .hero-char { animation: none; }
+          .hero-char { opacity: 1; transform: none; }
         }
         .hero-content-wrap {
           opacity: 0;

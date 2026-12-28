@@ -88,7 +88,7 @@ export function HeroSection({ noel = false, title, subtitle }: HeroSectionProps)
           marginLeft: 'clamp(16px, 6vw, 90px)',
         }}
       >
-        <span style={{
+        <span className="hero-eyebrow" style={{
           fontFamily: "'Khand', sans-serif",
           color: 'var(--jaune)',
           fontSize: 'clamp(.8rem, 1.6vw, .95rem)',
@@ -101,6 +101,7 @@ export function HeroSection({ noel = false, title, subtitle }: HeroSectionProps)
         </span>
 
         <h1
+          className="hero-title"
           aria-label={displayTitle}
           style={{
             fontFamily: "'Oleo Script', cursive",
@@ -218,7 +219,16 @@ export function HeroSection({ noel = false, title, subtitle }: HeroSectionProps)
             width: 115px;
           }
           .hero-content-wrap {
+            padding-top: 84px !important;
             padding-bottom: 72px !important;
+          }
+          .hero-eyebrow {
+            padding-right: 88px;
+            letter-spacing: .2em !important;
+          }
+          .hero-title {
+            font-size: clamp(30px, 8.5vw, 44px) !important;
+            padding-right: clamp(0px, calc(100vw - 300px), 88px);
           }
         }
         .hero-word {

@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getContactInfos } from '@/lib/contact'
 import { PRESTATIONS } from '@/lib/prestations'
 import { findRealisations } from '@/lib/realisations'
 
@@ -26,10 +25,11 @@ export default async function PrestationPage({ params }: PageProps) {
   const prestation = PRESTATIONS.find(p => p.slug === params.slug)
   if (!prestation) notFound()
 
-  const [realisations, { telephone }] = await Promise.all([
-    findRealisations({ category: prestation.category, published: true, limit: 6 }).catch(() => null),
-    getContactInfos(),
-  ])
+  const realisations = await findRealisations({
+    category: prestation.category,
+    published: true,
+    limit: 6,
+  }).catch(() => null)
   const photos = realisations
     ? realisations.map(r => ({ src: r.thumbUrl || r.imageUrl, alt: r.title }))
     : prestation.photos
@@ -53,11 +53,8 @@ export default async function PrestationPage({ params }: PageProps) {
         }}>
           {prestation.intro}
         </p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', marginBottom: '48px' }}>
+        <div style={{ marginBottom: '48px' }}>
           <Link href="/devis" className="btn-primary-ow">Demander un devis gratuit</Link>
-          <a href={`tel:${telephone.replace(/[^+\d]/g, '')}`} className="btn-ghost-ow" style={{ marginLeft: 0 }}>
-            Appeler Olivier
-          </a>
         </div>
 
         {photos.length > 0 && (

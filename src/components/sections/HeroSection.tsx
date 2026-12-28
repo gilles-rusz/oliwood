@@ -36,7 +36,7 @@ export function HeroSection({ noel = false, title, subtitle }: HeroSectionProps)
   }, [])
 
   return (
-    <section style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
+    <section className="hero-section">
 
       {/* ── Photo de fond ── */}
       <Image
@@ -148,6 +148,13 @@ export function HeroSection({ noel = false, title, subtitle }: HeroSectionProps)
       </div>
 
       <style jsx>{`
+        .hero-section {
+          position: relative;
+          height: 100vh;
+          height: 100svh;
+          min-height: 600px;
+          overflow: hidden;
+        }
         .hero-logo {
           position: absolute;
           top: 46vh;
@@ -202,16 +209,16 @@ export function HeroSection({ noel = false, title, subtitle }: HeroSectionProps)
           78%                 { transform: rotate(6deg) scale(1.05); }
           85%                 { transform: rotate(-3deg) scale(1.03); }
         }
-        /* Sur mobile, le logo se pose en bas à droite, sous les boutons. */
+        /* Sur mobile, le logo se pose à droite vers le bas des boutons, bien au-dessus du bord. */
         @media (max-width: 767px) {
           .hero-logo {
             top: auto;
-            bottom: clamp(18px, 3.5vh, 36px);
-            left: 78%;
-            width: 120px;
+            bottom: clamp(84px, 13vh, 136px);
+            left: 80%;
+            width: 115px;
           }
           .hero-content-wrap {
-            padding-bottom: 110px !important;
+            padding-bottom: 72px !important;
           }
         }
         .hero-word {
